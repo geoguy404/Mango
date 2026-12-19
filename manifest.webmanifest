@@ -1,0 +1,17 @@
+{
+  "id": "./",
+  "name": "Mango – Abinoten",
+  "short_name": "Mango",
+  "description": "Halbjahresnoten, Einzelnoten und deinen Abischnitt im Blick behalten.",
+  "lang": "de",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#fffcf3",
+  "background_color": "#fffcf3",
+  "icons": [
+    { "src": "./icons/mango-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/mango-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/mango-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

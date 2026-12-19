@@ -1,0 +1,647 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mango · Abinoten</title>
+<meta name="theme-color" content="#fffcf3">
+<meta name="description" content="Deine Abinoten, Halbjahre und Durchschnitte in einer einfachen Übersicht.">
+<meta name="apple-mobile-web-app-title" content="Mango">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
+<link rel="icon" id="favicon" type="image/svg+xml">
+<style>
+*{box-sizing:border-box}
+:root{--bg:#202020;--side:#191919;--ink:#dfdfe2;--accent:#b6a1ef;--muted:color-mix(in srgb,var(--ink) 68%,var(--bg));--line:color-mix(in srgb,var(--ink) 13%,var(--bg));--hover:color-mix(in srgb,var(--ink) 7%,var(--bg));--chosen:color-mix(in srgb,var(--accent) 15%,var(--side));color-scheme:dark}
+body{margin:0;color:var(--ink);background:var(--bg);font:15px/1.5 "Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+button,input,select{background:none;color:inherit;border:none;min-width:0;font:inherit;padding:0}
+button,select,summary{cursor:pointer}
+button{display:inline-flex;align-items:center;justify-content:center;gap:10px;border-radius:5px;padding:6px 9px;min-height:34px}
+button:hover,.line:not(.heading):hover{background:var(--hover);color:var(--ink)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+svg{width:18px;height:18px;flex-shrink:0;display:block}
+[hidden]{display:none!important}
+aside{background:var(--side);width:244px;position:fixed;inset:0 auto 0 0;display:flex;flex-direction:column;padding:0 12px 12px;border-right:1px solid var(--line);z-index:3;overflow:auto}
+main{margin-left:244px}
+.row,.brand,header,.summary,footer,.entry,.bar{display:flex;align-items:center;gap:12px}
+.row,footer,.bar{justify-content:space-between}
+.brand{font-size:23px;font-weight:700;letter-spacing:-.9px;padding:20px 10px 38px;gap:8px}
+.brand svg{width:34px;height:34px}
+#mobileBrand{display:none}
+.collapsed #mobileBrand{display:flex}
+#mobileBrand{align-items:center;gap:6px;color:var(--ink);font-weight:700;font-size:16px;letter-spacing:-.5px}
+#mobileBrand svg{width:23px;height:25px}
+.collapsed #sectionName{display:none}
+aside button{justify-content:start;width:100%;color:var(--muted);font-size:14px;min-height:37px}
+nav button{margin:1px 0}
+nav button[aria-pressed=true]{color:var(--ink);background:var(--chosen);font-weight:550}
+nav button[aria-pressed=true] svg{color:var(--accent)}
+#tabs{margin-bottom:20px}
+.navtitle{font-weight:600;color:var(--muted);font-size:12px;margin:0 10px 9px}
+.bottom{margin-top:auto;border-top:1px solid var(--line);padding-top:10px}
+header{height:51px;border-bottom:1px solid var(--line);padding:0 20px;gap:10px;color:var(--muted);font-size:13px}
+#status{margin-left:auto;font-size:12px}
+#crumb{color:var(--ink)}
+article{width:min(780px,84%);margin:clamp(38px,8vh,92px) auto 60px}
+h1,h2,h3,p{margin:0}
+h1{font-size:34px;letter-spacing:-1px;line-height:1.25;font-weight:650}
+h2{font-size:21px;font-weight:600}
+h3{font-size:15px}
+.summary{gap:26px;margin:22px 0 34px}
+.summary>div{display:flex;align-items:baseline;gap:8px}
+.summary>div+div{padding-left:26px;border-left:1px solid var(--line)}
+.summary b{font-size:26px;letter-spacing:-.6px;line-height:1.2;font-weight:600}
+.summary span,.muted,label,small,.link,summary{font-size:14px;color:var(--muted)}
+#score{color:var(--accent)}
+#list{margin:0 -10px}
+.line{display:grid;grid-template-columns:minmax(0,1fr) 120px 78px 32px;gap:5px;align-items:center;min-height:54px;border-bottom:1px solid var(--line);padding:0 10px}
+.heading{font-size:13px;color:var(--muted);min-height:36px}
+.subject{min-width:0;text-align:left;justify-content:start;padding-left:0;gap:12px;font-size:16px;font-weight:500;overflow-wrap:anywhere}
+.subject svg,#results svg{width:19px;height:19px;color:color-mix(in srgb,var(--accent) 42%,var(--muted))}
+.subject:hover svg,#results button:hover svg{color:var(--accent)}
+.subject:hover,.line .link:hover{background:none;color:var(--accent)}
+.line .link{font-size:12px;justify-content:end;color:var(--accent);padding:0}
+.badge{font-size:12px;white-space:nowrap;color:var(--muted);font-weight:400}
+.badge.lk{background:color-mix(in srgb,var(--accent) 15%,var(--bg));color:var(--accent);padding:3px 6px;border-radius:4px;font-size:11px;font-weight:650;line-height:1.2;letter-spacing:.03em}
+.grade,.cell{text-align:center;width:100%;height:34px;font-weight:600;font-size:16px;border-radius:4px}
+.grade:hover,.grade:focus{background:var(--side)}
+.grade::placeholder{color:var(--muted);opacity:1}
+.forecast::placeholder,.forecast{color:var(--accent)}
+.grade:focus{color:var(--ink)}
+.all{grid-template-columns:minmax(0,1fr) repeat(5,10%)}
+.all>*:not(:first-child){text-align:center}
+.all b{font-weight:600}
+#add{margin:12px 0 0 -9px;color:var(--muted)}
+dialog{background:var(--bg);color:var(--ink);border:1px solid var(--line);box-shadow:0 12px 60px #0005;border-radius:10px;padding:22px;width:min(470px,95vw);max-height:92dvh}
+dialog::backdrop,#veil{background:#0007}
+dialog .row{margin-bottom:14px}
+.close{font-size:23px;line-height:1;color:var(--muted)}
+dialog section,footer,details{margin-top:15px;padding-top:14px;border-top:1px solid var(--line)}
+dialog input:not([type=checkbox],[type=range],[type=color]),select{background:var(--side);border:1px solid var(--line);padding:8px;border-radius:5px;color:var(--ink)}
+dialog .grade{width:78px}
+input{accent-color:var(--accent)}
+input[type=range],.wide{display:block;width:100%;margin-top:7px}
+input[type=checkbox]{width:17px;height:17px;vertical-align:middle}
+.two,.four,.mark{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.four{grid-template-columns:repeat(4,1fr)}
+.mark{grid-template-columns:1fr 74px 30px}
+#preview{font-weight:500;color:var(--accent)}
+#settings button:not(.close),#subjects button,#results button{display:flex;width:100%;text-align:left;justify-content:start;overflow-wrap:anywhere}
+.danger{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
+.primary{background:var(--accent);color:var(--bg);padding:7px 17px;font-weight:600}
+.primary:hover{background:var(--accent);color:var(--bg);opacity:.88}
+#results{height:45dvh;overflow:auto}
+#results h3{margin:12px 8px 4px;color:var(--muted);font-size:13px}
+#results button:disabled{opacity:.45;cursor:default}
+#presets{display:flex;flex-wrap:wrap;margin:8px 0}
+#presets button{font-size:13px}
+#presets [aria-pressed=true]{background:var(--chosen);color:var(--accent)}
+#palette label{display:flex;align-items:center;justify-content:space-between}
+input[type=color]{height:32px;width:50px;cursor:pointer}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px;border-radius:4px;z-index:6}
+#veil{display:none;position:fixed;inset:0;z-index:2}
+#mobile,#dismiss{display:none}
+@media(min-width:761px){.collapsed aside{display:none}.collapsed main{margin:0}}
+@media(max-width:760px){
+ #mobileBrand{display:flex}#sectionName{display:none}
+ #status{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ aside{display:none}.open aside{display:flex}.open #veil{display:block}
+ #dismiss{display:flex;margin-left:auto;width:auto}.brand{padding-bottom:22px}
+ main{margin:0}header{padding:0 10px}#status{font-size:11px}
+ html{--dock-gap:calc(16px + env(safe-area-inset-bottom,0px));scroll-padding-bottom:calc(76px + var(--dock-gap))}
+ article{width:90%;margin:28px auto calc(84px + var(--dock-gap))}
+ #mobile{
+  position:fixed;z-index:1;bottom:var(--dock-gap);left:50%;transform:translateX(-50%);
+  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;
+  width:min(340px,calc(100% - 28px));padding:5px;border-radius:999px;
+  background:var(--side);border:1px solid var(--line);
+  box-shadow:0 6px 24px #0002,0 2px 5px #0001
+ }
+ #mobile button{margin:0;padding:0;min-height:44px;color:var(--muted);border-radius:999px;font-weight:550;touch-action:manipulation}
+ #mobile [aria-pressed=true]{background:var(--accent);color:var(--bg);font-weight:650}
+ #toast{bottom:calc(66px + var(--dock-gap))}
+ .summary{gap:15px;margin:15px 0 26px}.summary>div+div{padding-left:15px}
+ .summary b{font-size:22px}h1{font-size:28px}
+ .line{grid-template-columns:minmax(0,1fr) 65px 54px 24px;gap:2px}
+ .line .link{font-size:11px}.subject{font-size:15px;gap:7px;flex-wrap:wrap}.subject span:first-of-type{max-width:85%}
+ .all{grid-template-columns:minmax(0,1fr) repeat(5,12%)}.all .subject,.all b,.cell{font-size:12px}.all .subject svg{display:none}.badge{font-size:10px}
+ dialog{padding:16px}.four{gap:0}dialog input:not([type=checkbox]){font-size:16px}
+}
+[data-theme="Mango"]{--chosen:#ffe29b;--leaf:#376345;--pulp:#ffbc37;--hover:#fff3d4;--line:#ebdfc6}
+[data-theme="Mango"] .brand,[data-theme="Mango"] #mobileBrand,[data-theme="Mango"] .subject svg,[data-theme="Mango"] #results svg{color:var(--leaf)}
+[data-theme="Mango"] .badge.lk{background:#ffdf92;color:#743907}
+[data-theme="Mango"] #mobile{background:#fff8e6;box-shadow:0 6px 24px #673c0c22,0 2px 5px #673c0c12}
+[data-theme="Mango"] #score{color:#ac4c04}
+[data-theme="Mango"] .primary,[data-theme="Mango"] #mobile [aria-pressed=true]{color:var(--ink);background:var(--pulp)}
+[data-theme="Mango"] .primary:hover{background:#ffab21}
+</style>
+<aside>
+<div class="brand">
+<svg class="fruit" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" aria-hidden="true">
+ <defs>
+  <linearGradient id="ripeness" x1="20%" y1="85%" x2="95%" y2="10%">
+   <stop stop-color="#ffca27"/><stop offset=".58" stop-color="#ffab12"/><stop offset="1" stop-color="#f56128"/>
+  </linearGradient>
+ </defs>
+ <path fill="#39844c" d="M39 12C32 0 19 0 7 6c8 10 20 13 32 6Z"/>
+ <path fill="url(#ripeness)" d="M41 14C26 13 21 24 17 34 14 41 10 44 5 46 2 47 3 50 6 53c10 11 30 12 43 2 10-8 15-23 8-33-4-6-10-8-16-8Z"/>
+</svg>Mango<button id="dismiss" aria-label="Schließen">×</button></div>
+<div class="navtitle">Abitur</div>
+<nav id="tabs" aria-label="Halbjahre"></nav>
+<div class="bottom"><button id="manage">Fächer verwalten</button><button id="options">Einstellungen</button></div>
+</aside>
+<div id="veil"></div>
+<main><header><button id="toggle" aria-label="Seitenleiste umschalten"></button><span id="mobileBrand">Mango</span><span id="sectionName">Abitur</span> <span>/</span> <span id="crumb"></span><span id="status"></span></header>
+<article>
+<nav id="mobile" aria-label="Halbjahre"></nav>
+<h1 id="caption"></h1>
+<div class="summary"><div><b id="score">–</b><span>Punkte</span></div><div><b id="note">–</b><span>Note</span></div></div>
+<div id="list"></div>
+<button id="add">Fach hinzufügen</button>
+</article></main>
+<dialog id="picker"><div class="row"><h2>Fach hinzufügen</h2><button class="close" aria-label="Schließen">×</button></div>
+<input class="wide" type="search" id="query" placeholder="Fach suchen oder selbst benennen" aria-label="Fach suchen"><div id="results"></div>
+<footer><button id="custom">Eigenes Fach anlegen</button></footer></dialog>
+<dialog id="editor" aria-label="Fach bearbeiten"></dialog>
+<dialog id="settings"><div class="row"><h2>Einstellungen</h2><button class="close" aria-label="Schließen">×</button></div>
+<label class="row">Theme<select id="theme"></select></label>
+<details><summary>Theme anpassen</summary><div id="palette" class="two"></div>
+<button id="saveTheme">Theme exportieren</button><button id="loadTheme">Theme importieren</button><input id="themeFile" type="file" accept=".json" hidden></details>
+<section><label class="row">Nachkommastellen<select id="digits"><option value="1">Eine</option><option value="2">Zwei</option></select></label>
+<details><summary>Umrechnung in Noten</summary><p class="muted">Die Note ergibt sich aus dem ungerundeten Punkteschnitt. 14 Punkte entsprechen 1,0, 11 Punkte 2,0 und 8 Punkte 3,0. Die Skala reicht von 1,0 bis 6,0. Abiturprüfungen sind nicht enthalten.</p></details></section>
+<section><button id="backup">Sicherung exportieren</button><button id="restore">Sicherung importieren</button><input id="upload" hidden type="file" accept=".json,application/json">
+<button id="reset" class="danger">Noten und Fächer zurücksetzen</button></section>
+</dialog>
+<dialog id="manager"><div class="row"><h2>Fächer verwalten</h2><button class="close" aria-label="Schließen">×</button></div><div id="subjects"></div></dialog>
+<div id="toast" role="status" hidden></div>
+<script>
+'use strict'
+const $=id=>document.getElementById(id)
+const fruit=document.querySelector('.brand .fruit')
+const smallFruit=fruit.cloneNode(true)
+smallFruit.querySelector('linearGradient').id='mobileRipeness'
+smallFruit.lastElementChild.setAttribute('fill','url(#mobileRipeness)')
+$('mobileBrand').prepend(smallFruit)
+$('favicon').href='data:image/svg+xml,'+encodeURIComponent(fruit.outerHTML)
+// Keep the original browser storage keys so existing grades and preferences survive the rename.
+const storageKey='viertakt-v2'
+const periods=[0,1,2,3]
+const title=i=>i===4?'Alle':'0'+(i+1)
+const fresh=name=>({name,lk:false,weight:null,split:50,terms:periods.map(()=>({enabled:true,grade:null,marks:[[],[]]}))})
+const defaults=()=>['Deutsch','Mathematik','Englisch','Biologie','Geschichte','Sport'].map(fresh)
+const valid=n=>Number.isInteger(n)&&n>=0&&n<=15
+const factor=r=>r.weight??(r.lk?2:1)
+const palettes={
+ 'Mango':['#fffcf3','#fff1d2','#30291d','#9d4806'],
+ 'Graphit':['#202020','#191919','#dfdfe2','#b9a2f5'],
+ 'Kreide':['#ffffff','#f3f3f4','#28282d','#6745ba'],
+ 'Nordlicht':['#222a36','#1a212b','#dee7f3','#89c7e3'],
+ 'Moos':['#1b2521','#141c19','#e0e8df','#a3cc97'],
+ 'Papier':['#faf5e9','#efe9da','#3c352e','#985027']
+}
+const colors=['bg','side','ink','accent']
+const validPalette=a=>Array.isArray(a)&&a.length===4&&a.every(c=>typeof c==='string'&&/^#[a-f0-9]{6}$/i.test(c))
+let theme='Mango',digits=1
+try{
+ const prefs=JSON.parse(localStorage.getItem('viertakt-look'))
+ if(validPalette(prefs?.custom))palettes.Eigenes=prefs.custom
+ if(Object.hasOwn(palettes,prefs?.theme))theme=prefs.theme
+ if(prefs?.digits===2)digits=2
+}catch{}
+function appearance(persist=true){
+ const values=palettes[theme],root=document.documentElement
+ colors.forEach((v,i)=>root.style.setProperty('--'+v,values[i]))
+ root.dataset.theme=theme
+ document.querySelector('meta[name="theme-color"]').content=values[0]
+ root.style.colorScheme=parseInt(values[0].slice(1,3),16)>135?'light':'dark'
+ $('theme').replaceChildren(...Object.keys(palettes).map(s=>new Option(s,s)))
+ $('theme').value=theme;$('digits').value=digits
+ $('palette').querySelectorAll('input').forEach((el,i)=>el.value=values[i])
+ if(persist)try{localStorage.setItem('viertakt-look',JSON.stringify({theme,digits,custom:palettes.Eigenes}))}catch{alert('Einstellung konnte nicht gespeichert werden.')}
+}
+;['Fläche','Seitenleiste','Schrift','Akzent'].forEach((name,i)=>{
+ const label=document.createElement('label'),input=document.createElement('input')
+ input.type='color';label.append(name,input);$('palette').append(label)
+ input.oninput=()=>{palettes.Eigenes=palettes[theme].slice();palettes.Eigenes[i]=input.value;theme='Eigenes';appearance()}
+})
+appearance(false)
+$('theme').onchange=e=>{theme=e.target.value;appearance()}
+$('digits').onchange=e=>{digits=Number(e.target.value);appearance();render()}
+$('saveTheme').onclick=()=>{
+ const link=document.createElement('a')
+ link.href=URL.createObjectURL(new Blob([JSON.stringify({colors:palettes[theme]})],{type:'application/json'}))
+ link.download='Mango-Theme-'+theme+'.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000)
+}
+$('loadTheme').onclick=()=>$('themeFile').click()
+$('themeFile').onchange=async e=>{
+ const file=e.target.files[0];if(!file)return
+ e.target.value=''
+ try{
+  const a=JSON.parse(await file.text()).colors
+  if(!validPalette(a))throw Error()
+  palettes.Eigenes=a;theme='Eigenes';appearance()
+ }catch{alert('Bitte eine exportierte Mango-Themedatei wählen.')}
+}
+const icons={
+ panel:'M3 4h18v16H3zM9 4v16',book:'M12 6Q8 3 2 4v14q6-1 10 2 4-3 10-2V4q-6-1-10 2v14M5 8l4 .6M5 12l4 .6M15 8.6l4-.6m-4 4.6 4-.6',
+ leaf:'M5 18C-2 6 13 8 20 3c2 15-6 20-15 15Zm-3 4 13-11',
+ math:'M19 7V4H5l8 8-8 8h14v-3',
+ globe:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12h20M12 2q-9 10 0 20 9-10 0-20',
+ history:'M3 9h18L12 3 3 9Zm2 3v6m5-6v6m4-6v6m5-6v6M2 21h20',
+ sport:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M5 5q11 6 14 14M3 15Q14 15 15 3M9 21q0-12 12-12',
+ page:'M5 3h10l4 4v14H5zM14 3v5h5M9 12h6m-6 4h4',
+ grid:'M3 4h18v16H3zM3 10h18M10 10v10',
+ gear:'M19.7 10.22 22.3 10.55 22.3 13.45 19.7 13.78 18.7 16.19 20.31 18.26 18.26 20.31 16.19 18.7 13.78 19.7 13.45 22.3 10.55 22.3 10.22 19.7 7.81 18.7 5.74 20.31 3.69 18.26 5.3 16.19 4.3 13.78 1.7 13.45 1.7 10.55 4.3 10.22 5.3 7.81 3.69 5.74 5.74 3.69 7.81 5.3 10.22 4.3 10.55 1.7 13.45 1.7 13.78 4.3 16.19 5.3 18.26 3.69 20.31 5.74 18.7 7.81Z M15.5 12a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0',
+ more:'M9 6l6 6-6 6',plus:'M4 12h16M12 4v16',
+ flask:'M8 3h8m-6 0v7L3.5 19q-1 2 1.5 2h14q2.5 0 1.5-2L14 10V3M7 14q3-2 5 0t5 0',
+ pen:'M3 21l1-5L17 3q1-1 2 0l2 2q1 1 0 2L8 20ZM14 6l4 4M4 16l4 4',
+ ballot:'M5 12V3h14v9M9 8l2 2 4-4M3 13h18v8H3zM8 16h8',
+ speech:'M6 4h12q3 0 3 3v8q0 3-3 3h-7l-6 4v-4q-3 0-3-3V8q0-4 4-4ZM7 9h9m-9 4h6',
+ translate:'M2 5h12M8 2v3m3 0Q10 13 3 16M5 9q2 4 6 6m1 6 5-12 5 12m-8-4h6',
+ scroll:'M6 3h12q3 0 3 4h-5m2-4q-2 0-2 4v11q0 3-3 3H5q-3 0-3-4h10q0 4 2 4M5 17V5q0-2 2-2m2 5h4m-4 4h3',
+ dna:'M5 2c0 12 14 8 14 20M19 2C19 14 5 10 5 22M6 5h12M6 19h12M9 9h6m-6 6h6',
+ atom:'M4 4a11.314 4.2 45 1 0 16 16A11.314 4.2 45 1 0 4 4M4 20A11.314 4.2 -45 1 0 20 4 11.314 4.2 -45 1 0 4 20M11.6 12h.8',
+ code:'M7 7l-5 5 5 5M17 7l5 5-5 5M14 3l-4 18',
+ chip:'M5 5h14v14H5zM9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3',
+ planet:'M20 12a8 8 0 1 1-16 0 8 8 0 1 1 16 0M5 11Q-5 21 12 15T19 6',
+ mountain:'M2 20 10 4l5 10 3-5 5 11ZM7 10l3 2 3-2',
+ chart:'M3 3v18h18M7 17v-6m5 6V5m5 12v-8',
+ trend:'M2 18l7-7 4 4 9-10m-7 0h7v7',
+ scales:'M12 3v17M7 21h10M3 7l9-2 9 2M5 7l-4 8q4 5 8 0L5 7Zm14 0-4 8q4 5 8 0l-4-8Z',
+ people:'M13 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M2 20q0-6 7-6t7 6M16 4q6 4 0 8m2 3q4 1 4 5',
+ idea:'M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9H9Zm1 4h4',
+ sun:'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1',
+ palette:'M12 22a10 10 0 1 1 10-10q0 4-4 4h-3q-2 0-1 2 2 4-2 4ZM7 11h.6M10 7h.6M15 7h.6M18 11h.6M8 15h.6',
+ music:'M9 17V6l12-3v12M9 17a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0m12-2a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0',
+ stage:'M3 3h18v18H3zM4 4q7 6 0 11m16-11q-7 6 0 11M7 21l-2-7m12 7 2-7',
+ camera:'M2 7h5l2-3h6l2 3h5v13H2ZM16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0',
+ ruler:'M3 3v18h18ZM7 13v4h4ZM3 8h2m-2 4h2m-2 4h2',
+ bolt:'M14 2 4 14h7l-1 8 10-12h-7Z',
+ tool:'M14 4a6 6 0 0 0-3 7l-8 7a2 2 0 0 0 3 3l7-8a6 6 0 0 0 8-7l-4 4-3-3 4-4q-2-1-4 1Z',
+ health:'M3 11C-1 3 8 0 12 6c4-6 13-3 9 5l-9 10-6-6M2 12h6l2-4 3 7 2-3h4',
+ food:'M3 3v5q0 4 4 4t4-4V3M7 3v18M20 21V3q-5 2-5 11h5',
+ case:'M2 7h20v13H2ZM8 7V4h8v3M2 12q10 3 20 0M12 12v3',
+ cap:'M2 9 12 4l10 5-10 5ZM6 12v5q6 5 12 0v-5m4-3v8',
+ calc:'M5 2h14v20H5ZM9 7h6m-6 5h.3m5.4 0h.3m-6 5h.3m5.4 0h.3'
+}
+const icon=name=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+icons[name]+'"/></svg>'
+const subjectSymbols=[
+ ['book',/^deutsch/],['pen',/kreatives schreiben/],['speech',/englisch|rhetorik/],['scroll',/latein|altgriechisch/],
+ ['dna',/biologie|biotechn/],['flask',/chemie/],['atom',/physik/],['planet',/astronom/],
+ ['math',/mathe/],['code',/informatik|software|informationstechnik/],['chip',/robotik|digitaltechnik|mechatronik/],
+ ['mountain',/geologie/],['globe',/geogra|erdkunde|europakunde|internationale beziehungen/],
+ ['leaf',/umwelt|okologie|agrar|gartenbau|holz/],['chart',/statistik|datenwissenschaft|controlling/],
+ ['scales',/recht|ethik|normen/],['history',/^geschichte$/],['ballot',/politik|gemeinschaftskunde/],['idea',/philosophie|psychologie/],
+ ['sun',/religion/],['cap',/padagogik|erziehung|seminar/],['people',/sozial|gesellschaft|soziologie/],
+ ['music',/musik|chor|orchester|instrumental/],['stage',/theater|spiel|drama|tanz/],['camera',/film|fotografie|medien/],
+ ['ruler',/architektur|zeichnen|bautechnik/],['palette',/kunst|design|gestaltung|textil/],
+ ['calc',/rechnungswesen|buchfuhrung|finanz/],['case',/management|verwaltung|praktikum|berufsorientierung|business/],
+ ['trend',/wirtschaft|marketing/],['bolt',/energie|elektro/],['tool',/technik|maschinenbau|ingenieur/],
+ ['atom',/naturwissenschaft/],['pen',/facharbeit/],['cap',/vertiefungskurs|wahlpflichtfach/],['case',/projektkurs|methodentraining/],
+ ['sport',/sport/],['food',/ernahrung/],['health',/gesundheit|medizin|pflege/],['book',/literatur/]
+]
+function subjectIcon(name){
+ const key=normalize(name)
+ const match=subjectSymbols.find(([,pattern])=>pattern.test(key))
+ return icon(match?.[0]??(languages.has(key)?'translate':'page'))
+}
+for(const [id,kind] of Object.entries({toggle:'panel',add:'plus',options:'gear',manage:'book'}))$(id).insertAdjacentHTML('afterbegin',icon(kind))
+const closeMenu=()=>document.body.classList.remove('open')
+$('toggle').onclick=()=>document.body.classList.toggle(matchMedia('(max-width:760px)').matches?'open':'collapsed')
+$('veil').onclick=$('dismiss').onclick=closeMenu
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()})
+const catalog={
+ 'Sprachen':'Deutsch|Englisch|Französisch|Spanisch|Latein|Altgriechisch|Italienisch|Russisch|Türkisch|Chinesisch|Japanisch|Arabisch|Polnisch|Portugiesisch|Niederländisch|Dänisch|Schwedisch|Norwegisch|Hebräisch|Neugriechisch|Tschechisch|Sorbisch|Friesisch|Kroatisch|Ukrainisch|Ungarisch|Rumänisch|Koreanisch|Deutsch als Zweitsprache|Literatur|Rhetorik',
+ 'Mathematik und Naturwissenschaften':'Mathematik|Biologie|Chemie|Physik|Informatik|Naturwissenschaften|Astronomie|Geologie|Geophysik|Biochemie|Biotechnologie|Umweltwissenschaften|Ökologie|Statistik|Angewandte Mathematik|Naturwissenschaft und Technik|Robotik|Datenwissenschaft',
+ 'Gesellschaft und Politik':'Geschichte|Geografie|Erdkunde|Politik|Sozialwissenschaften|Gemeinschaftskunde|Politik und Wirtschaft|Politik und Gesellschaft|Wirtschaft und Politik|Sozialkunde|Gesellschaftslehre|Rechtskunde|Recht|Europakunde|Internationale Beziehungen|Pädagogik|Erziehungswissenschaft|Psychologie|Soziologie|Sozialpädagogik|Philosophie|Ethik|Werte und Normen|Religion|Evangelische Religion|Katholische Religion|Islamische Religion|Jüdische Religion|Lebensgestaltung, Ethik und Religionskunde',
+ 'Kunst und Musik':'Kunst|Bildende Kunst|Musik|Darstellendes Spiel|Theater|Drama|Film|Fotografie|Mediengestaltung|Design|Gestaltung|Kunstgeschichte|Architektur|Chor|Orchester|Instrumentalunterricht|Tanz|Kreatives Schreiben',
+ 'Wirtschaft und Verwaltung':'Wirtschaft|Wirtschaft und Recht|Wirtschaftslehre|Wirtschaftswissenschaften|Betriebswirtschaftslehre|Volkswirtschaftslehre|Rechnungswesen|Buchführung|Wirtschaftsinformatik|Wirtschaftsenglisch|International Business|Finanzwirtschaft|Marketing|Management|Verwaltung|Wirtschaftsgeografie|Wirtschaftsmathematik|Controlling',
+ 'Technik und Beruf':'Technik|Elektrotechnik|Maschinenbau|Mechatronik|Bautechnik|Metalltechnik|Informationstechnik|Technische Informatik|Medientechnik|Softwareentwicklung|Systemtechnik|Technisches Zeichnen|Werkstofftechnik|Ingenieurwissenschaften|Umwelttechnik|Energietechnik|Fahrzeugtechnik|Holztechnik|Agrartechnik|Agrarwirtschaft|Gartenbau|Textiltechnik|Gestaltungslehre|Digitaltechnik|Verfahrenstechnik',
+ 'Sport und Gesundheit':'Sport|Sporttheorie|Sportpraxis|Sportwissenschaft|Gesundheit|Gesundheitswissenschaften|Gesundheit und Pflege|Pflege|Medizin|Ernährungslehre|Ernährungswissenschaft|Hauswirtschaft|Ernährung und Gesundheit',
+ 'Weitere Fächer':'Seminarfach|Projektkurs|Vertiefungskurs|Wissenschaftspropädeutisches Seminar|Projektseminar|Berufsorientierung|Methodentraining|Medienbildung|Facharbeit|Wahlpflichtfach|Praktikum|Soziales Lernen'
+}
+const normalize=s=>s.toLocaleLowerCase('de').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim()
+const languages=new Set(catalog.Sprachen.split('|').map(normalize))
+function choose(name){
+ $('picker').close()
+ edit(-1,tab===4?0:tab,name)
+}
+function search(){
+ const term=normalize($('query').value)
+ const results=$('results');results.replaceChildren()
+ for(const [category,items] of Object.entries(catalog)){
+  const matches=items.split('|').filter(n=>normalize(n).includes(term))
+  if(!matches.length)continue
+  const heading=document.createElement('h3');heading.textContent=category;results.append(heading)
+  matches.forEach(name=>{
+   const b=document.createElement('button')
+   b.disabled=rows.some(r=>normalize(r.name)===normalize(name))
+   b.innerHTML=subjectIcon(name)+esc(name)+(b.disabled?' · vorhanden':'')
+   b.onclick=()=>choose(name);results.append(b)
+  })
+ }
+ if(!results.children.length)results.textContent='Kein passendes Fach gefunden.'
+ results.scrollTop=0
+}
+$('query').oninput=search
+$('query').onkeydown=e=>{if(e.key==='Enter'){const b=$('results').querySelector('button:enabled');if(b)b.click();else $('custom').click()}}
+$('custom').onclick=()=>choose($('query').value.trim().slice(0,60))
+$('add').onclick=()=>{$('query').value='';search();$('picker').showModal();$('query').focus()}
+const fmt=n=>n==null?'–':Number(n.toPrecision(14)).toLocaleString('de-DE',{minimumFractionDigits:digits,maximumFractionDigits:digits})
+const compact=n=>fmt(n).replace(/,0+$/,'')
+const esc=s=>s.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+function calculate(r,i){
+ const t=r.terms[i]
+ const [a,b]=t.marks.map(group=>{
+  const values=group.filter(m=>valid(m.value))
+  return values.length?values.reduce((sum,m)=>sum+m.value,0)/values.length:null
+ })
+ const forecast=a===null||b===null?a??b:(a*r.split+b*(100-r.split))/100
+ const complete=a!==null&&b!==null
+ return {forecast,value:t.enabled?t.grade??(complete?forecast:null):null}
+}
+function summary(rows,tab){
+ let sum=0,weights=0,count=0,total=0
+ for(const r of rows)for(const i of tab===4?periods:[tab]){
+  if(!r.terms[i].enabled)continue
+  total++
+  const {value}=calculate(r,i)
+  if(value!==null){sum+=value*factor(r);weights+=factor(r);count++}
+ }
+ return {average:weights?sum/weights:null,count,total}
+}
+function readData(raw){
+ const doc=JSON.parse(raw)
+ if(Array.isArray(doc))return doc.map(old=>{
+  if(typeof old.name!=='string'||!Array.isArray(old.g)||old.g.length!==4)throw Error()
+  const r=fresh(old.name.trim()||'Fach')
+  old.g.forEach((v,i)=>{
+   if(v==='')return
+   if(!/^\d{1,2}$/.test(String(v))||!valid(Number(v)))throw Error()
+   r.terms[i].grade=Number(v)
+  })
+  return r
+ })
+ const list=doc.subjects
+ if(doc.version!==2||!Array.isArray(list)||!list.every(r=>
+  typeof r.name==='string'&&r.name.trim()&&typeof r.lk==='boolean'&&
+  (r.weight===null||Number.isFinite(r.weight)&&r.weight>=.1&&r.weight<=10)&&
+  Number.isInteger(r.split)&&r.split>=0&&r.split<=100&&
+  Array.isArray(r.terms)&&r.terms.length===4&&r.terms.every(t=>
+   typeof t.enabled==='boolean'&&(t.grade===null||valid(t.grade))&&
+   Array.isArray(t.marks)&&t.marks.length===2&&t.marks.every(g=>Array.isArray(g)&&g.every(m=>typeof m.label==='string'&&valid(m.value)))
+  )))throw Error()
+ return list
+}
+let rows=defaults(),tab=0,blocked=false
+try{
+ const raw=localStorage.getItem(storageKey)??localStorage.getItem('abiplan-v1')
+ if(raw!==null)rows=readData(raw)
+}catch{blocked=true}
+function serialize(){return JSON.stringify({version:2,subjects:rows})}
+function save(){
+ try{
+  if(blocked)throw Error()
+  localStorage.setItem(storageKey,serialize())
+  $('status').textContent='Lokal gespeichert'
+ }catch{$('status').textContent='Speichern nicht möglich · Bitte exportieren'}
+}
+let toastTimer
+function toast(message){
+ clearTimeout(toastTimer)
+ $('toast').textContent=message
+ $('toast').hidden=false
+ toastTimer=setTimeout(()=>$('toast').hidden=true,3200)
+}
+function update(){
+ const {average}=summary(rows,tab)
+ $('score').textContent=fmt(average)
+ const grade=average===null?null:average<2?6-average/2:Math.max(1,(17-average)/3)
+ $('note').textContent=fmt(grade)
+ $('caption').textContent=$('crumb').textContent=tab===4?'Gesamtschnitt':(tab+1)+'. Halbjahr'
+}
+function sortedSubjects(){
+ return rows.map((r,k)=>({
+  r,k,points:tab===4?summary([r],4).average:r.terms[tab].grade??calculate(r,tab).forecast
+ })).sort((a,b)=>(b.points??-1)-(a.points??-1))
+}
+function render(){
+ for(const id of ['tabs','mobile']){
+  const nav=$(id)
+  nav.replaceChildren()
+  for(const i of [...periods,4]){
+   const label=i===4?'Gesamtschnitt':(i+1)+'. Halbjahr'
+   const b=document.createElement('button')
+   b.setAttribute('aria-pressed',String(i===tab))
+   b.setAttribute('aria-label',label)
+   b.innerHTML=id==='mobile'?title(i):icon(i===4?'grid':'page')+label
+   b.onclick=()=>{
+    const changed=tab!==i
+    tab=i;closeMenu();render()
+    if(changed&&id==='mobile')window.scrollTo(0,0)
+    if(nav.offsetWidth)nav.children[i].focus({preventScroll:true})
+   }
+   nav.append(b)
+  }
+ }
+ const all=tab===4,list=$('list')
+ list.innerHTML=all?'<div class="line heading all"><span>Fach</span><span>01</span><span>02</span><span>03</span><span>04</span><span>Ø</span></div>':'<div class="line heading"><span>Fach</span><span></span><span style="text-align:center">Punkte</span></div>'
+ sortedSubjects().forEach(({r,k})=>{
+  if(!all&&!r.terms[tab].enabled)return
+  const line=document.createElement('div')
+  line.dataset.index=k
+  line.className='line'+(all?' all':'')
+  line.innerHTML='<button class="subject">'+subjectIcon(r.name)+'<span>'+esc(r.name)+'</span>'+(r.lk?'<span class="badge lk" title="Leistungskurs">LK</span>':'')+(r.weight!==null?'<span class="badge">'+compact(r.weight)+'×</span>':'')+'</button>'
+  line.firstElementChild.onclick=()=>edit(k,all?Math.max(0,r.terms.findIndex(t=>t.enabled)):tab)
+  if(all){
+   periods.forEach(i=>{
+    const button=document.createElement('button'),t=r.terms[i]
+    button.className='cell'
+    const result=calculate(r,i)
+    button.textContent=t.enabled?t.grade??fmt(result.forecast):'·'
+    if(t.enabled&&t.grade===null&&result.forecast!==null){
+     button.classList.add('forecast')
+     if(result.value===null)button.title='Vorläufig · noch nicht im Schnitt'
+    }
+    button.setAttribute('aria-label',r.name+' '+title(i)+' '+button.textContent)
+    button.onclick=()=>edit(k,i)
+    line.append(button)
+   })
+   const avg=document.createElement('b')
+   avg.textContent=fmt(summary([r],4).average)
+   line.append(avg)
+  }else{
+   const status=document.createElement('button'),entry=document.createElement('div'),input=document.createElement('input'),more=document.createElement('button')
+   status.className='link';entry.className='entry';input.className='grade'
+   more.innerHTML=icon('more')
+   more.setAttribute('aria-label',r.name+' bearbeiten')
+   more.onclick=status.onclick=()=>edit(k,tab)
+   const t=r.terms[tab]
+   const refresh=()=>{
+    const {forecast,value}=calculate(r,tab)
+    status.textContent=t.grade===null&&forecast!==null&&value===null?'Vorläufig':''
+    status.disabled=!status.textContent
+    input.placeholder=fmt(calculate(r,tab).forecast)
+    input.classList.toggle('forecast',t.grade===null&&input.placeholder!=='–')
+   }
+   input.inputMode='numeric';input.value=t.grade??''
+   input.setAttribute('aria-label',r.name+' Zeugnisnote')
+   input.onfocus=()=>input.select()
+   input.title='Zeugnisnote eintragen oder leeren'
+   input.oninput=()=>{
+    if(!/^\d{0,2}$/.test(input.value)||Number(input.value)>15){
+     input.value=t.grade??'';toast('Ganze Punkte von 0 bis 15 eingeben');return
+    }
+    t.grade=input.value===''?null:Number(input.value)
+    refresh();update();save()
+   }
+   input.onblur=()=>input.value=t.grade??''
+   input.onchange=()=>{
+    const order=sortedSubjects().filter(({r})=>r.terms[tab].enabled)
+    const next=order[order.findIndex(item=>item.k===k)+1]
+    const anchor=next?list.querySelector('[data-index="'+next.k+'"]'):null
+    if(line.nextElementSibling!==anchor)list.insertBefore(line,anchor)
+   }
+   input.onkeydown=e=>{
+    if(e.key==='Enter'){
+     const fields=[...list.querySelectorAll('.grade')]
+     const next=fields[fields.indexOf(input)+1]
+     next?next.focus():input.blur()
+    }
+   }
+   refresh();entry.append(input);line.append(status,entry,more)
+  }
+  list.append(line)
+ })
+ if(list.children.length===1)list.insertAdjacentHTML('beforeend','<p style="padding:24px 0">Keine Fächer ausgewählt.</p>')
+ update()
+}
+const numberInput='type="number" min="0" max="15" step="1" inputmode="numeric"'
+function edit(k,i,initialName=""){
+ const isNew=k<0,r=isNew?fresh(initialName):structuredClone(rows[k]),t=r.terms[i],box=$('editor')
+ box.innerHTML=`
+ <form id="form">
+ <div class="row"><h2>${isNew?'Neues Fach':'Halbjahr '+title(i)}</h2><button type="button" class="close" aria-label="Abbrechen">×</button></div>
+ <label>Fachname<input id="name" class="wide" required maxlength="60" value="${esc(r.name)}" placeholder="z. B. Mathematik"></label>
+ <details id="courseSettings" ${isNew?"open":""}><summary>${r.lk?"Leistungskurs":"Grundkurs"} · Fach und Halbjahre</summary><div class="two"><label>Kurs<select class="wide" id="course"><option>Grundkurs</option><option>Leistungskurs</option></select></label>
+ <label>Eigener Faktor<input id="weight" type="number" step="0.1" min="0.1" max="10" inputmode="decimal" class="wide" value="${r.weight??''}"></label></div>
+ <div class="muted">Belegt in</div><div class="four">${periods.map(j=>'<label><input type="checkbox" id="p'+j+'" '+(r.terms[j].enabled?'checked':'')+'> '+title(j)+'</label>').join('')}</div>
+ </details><section id="term">
+ <div class="row"><h3>Zeugnisnote · ${title(i)}</h3><input aria-label="Zeugnisnote" id="final" class="grade" ${numberInput} value="${t.grade??''}" placeholder="–"></div>
+ <div id="preview"></div>
+ <details><summary id="weightLabel">Gewichtung</summary><div id="presets"></div><div class="row" style="margin:15px 0 2px"><small id="left"></small><small id="right"></small></div>
+ <details><summary>Individuell einstellen</summary><input id="split" type="range" min="0" max="100" aria-label="Anteil schriftlich in Prozent" value="${r.split}">
+ <small>Gewichtung für alle Halbjahre</small></details></details>
+ ${['Schriftlich','Sonstige Leistungen'].map((name,g)=>'<section><h3>'+name+'</h3><div id="group'+g+'"></div><button type="button" id="new'+g+'">+ Note hinzufügen</button></section>').join('')}
+ </section>
+ <footer class="row"><button type="button" class="danger" id="delete">${isNew?'Abbrechen':'Fach löschen'}</button><button class="primary">Speichern</button></footer>
+ </form>`
+ function preview(){
+  const {forecast,value}=calculate(r,i)
+  $('preview').textContent=forecast===null?'':fmt(forecast)+(t.grade!==null?' · Zeugnisnote zählt':value===null?' · noch nicht im Schnitt':' · im Schnitt')
+  $('weightLabel').textContent='Gewichtung · '+r.split+' / '+(100-r.split)
+  for(const button of $('presets').children)button.setAttribute('aria-pressed',String(+button.value===r.split))
+  $('left').textContent='Schriftlich '+r.split+' %'
+  $('right').textContent='Sonstige '+(100-r.split)+' %'
+ }
+ function markRow(g,m){
+  const el=document.createElement('div')
+  el.className='mark'
+  el.innerHTML=`<input aria-label="Bezeichnung" maxlength="60" placeholder="${g?'Mündlich':'Klausur'}" value="${esc(m.label)}"><input required aria-label="Punkte" ${numberInput} value="${m.value??''}"><button type="button" aria-label="Note löschen">×</button>`
+  const [label,points,del]=el.children
+  label.oninput=()=>m.label=label.value
+  points.oninput=()=>{m.value=points.value===''?null:Number(points.value);preview()}
+  del.onclick=()=>{t.marks[g].splice(t.marks[g].indexOf(m),1);el.remove();preview()}
+  $('group'+g).append(el)
+  return points
+ }
+ t.marks.forEach((group,g)=>{
+  group.forEach(m=>markRow(g,m))
+  $('new'+g).onclick=()=>{const m={label:'',value:null};group.push(m);markRow(g,m).focus()}
+ })
+ $('weight').oninvalid=()=>$('courseSettings').open=true
+ $('course').selectedIndex=Number(r.lk)
+ $('course').onchange=()=>{r.lk=!!$('course').selectedIndex;$('weight').placeholder=r.lk?'2 (Standard)':'1 (Standard)'}
+ $('course').onchange()
+ for(const n of [50,33,67,40,60,25,75]){
+  const button=document.createElement('button')
+  button.type='button';button.value=n;button.textContent=n+'/'+(100-n)
+  button.onclick=()=>{$('split').value=n;$('split').oninput()}
+  $('presets').append(button)
+ }
+ $('split').oninput=()=>{r.split=Number($('split').value);preview()}
+ $('final').oninput=()=>{t.grade=$('final').value===''?null:Number($('final').value);preview()}
+ periods.forEach(j=>$('p'+j).onchange=()=>{
+  r.terms[j].enabled=$('p'+j).checked
+  $('term').hidden=!t.enabled
+  $('term').querySelectorAll('input').forEach(x=>x.disabled=!t.enabled)
+  preview()
+ })
+ $('term').hidden=!t.enabled
+ box.querySelector('.close').onclick=()=>box.close()
+ $('delete').onclick=()=>{
+  if(isNew)return box.close()
+  if(confirm(r.name+' und alle zugehörigen Noten aus allen Halbjahren löschen?')){
+   rows.splice(k,1);box.close();save();render()
+  }
+ }
+ $('form').onsubmit=e=>{
+  e.preventDefault()
+  r.name=$('name').value.trim()
+  if(!t.enabled)r.terms[i]={...structuredClone(isNew?fresh('').terms[i]:rows[k].terms[i]),enabled:false}
+  if(!r.name)return $('name').focus()
+  r.weight=$('weight').value===''?null:Number($('weight').value)
+  if(isNew)rows.push(r);else rows[k]=r
+  box.close();save();render()
+ }
+ preview();box.showModal()
+ if(isNew&&!initialName)$('name').focus()
+}
+
+$('manage').onclick=()=>{
+ $('subjects').replaceChildren()
+ rows.forEach((r,k)=>{
+  const b=document.createElement('button')
+  b.className='row';b.style.width='100%'
+  b.textContent=r.name+' · '+(periods.filter(i=>r.terms[i].enabled).map(title).join(' ')||'Inaktiv')
+  b.onclick=()=>{$('manager').close();edit(k,tab===4?0:tab)}
+  $('subjects').append(b)
+ })
+ if(!rows.length)$('subjects').textContent='Noch keine Fächer.'
+ $('manager').showModal()
+}
+document.querySelectorAll('.close').forEach(b=>b.onclick=()=>b.closest('dialog').close())
+
+$('options').onclick=()=>$('settings').showModal()
+$('backup').onclick=()=>{
+ const link=document.createElement('a')
+ link.href=URL.createObjectURL(new Blob([serialize()],{type:'application/json'}))
+ link.download='Mango-'+new Date().toISOString().slice(0,10)+'.json'
+ link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000)
+}
+$('restore').onclick=()=>$('upload').click()
+$('upload').onchange=async()=>{
+ const file=$('upload').files[0]
+ if(!file)return
+ $('upload').value=''
+ try{
+  const loaded=readData(await file.text())
+  if(confirm('Aktuelle Daten durch die Sicherung mit '+loaded.length+' Fächern ersetzen?')){
+   rows=loaded;blocked=false;save();render();$('settings').close()
+  }
+ }catch{alert('Ungültige Sicherung. Bitte eine Mango-Sicherung auswählen.')}
+}
+$('reset').onclick=()=>{
+ if(!confirm('Alle Noten und eigenen Fächer löschen und die Standardfächer wiederherstellen?'))return
+ rows=defaults();tab=0;blocked=false;save();render();$('settings').close()
+ try{localStorage.removeItem('abiplan-v1')}catch{}
+}
+render();save()
+
+if(location.protocol!=='file:' && 'serviceWorker' in navigator){
+ navigator.serviceWorker.register('./service-worker.js').catch(error=>{
+  console.warn('Mango konnte den Offlinebetrieb nicht einrichten.',error)
+  toast('Offlinebetrieb nicht verfügbar. Bitte später online neu laden.')
+ })
+}
+
+</script></html>
